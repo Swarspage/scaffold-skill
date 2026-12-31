@@ -2,7 +2,7 @@
 
 An AI skill for building object-led, scroll-driven 3D web experiences — product stories, 3D explainers, portfolios, and configurators where the object, motion, interface, and evidence tell one story.
 
-Version 0.5.0. Framework-neutral Three.js starter included, with an original design-decision workflow: product and asset evidence, art direction, composition, choreography, responsive treatment, and visual review.
+Version 0.6.0. Framework-neutral Three.js starter included, with an original design-decision workflow: product and asset evidence, art direction, composition, choreography, responsive treatment, and visual review.
 
 ## Who this is for
 - Developers building cinematic product/portfolio pages with AI IDEs (Cursor, Claude Code, Antigravity)
@@ -14,6 +14,8 @@ Version 0.5.0. Framework-neutral Three.js starter included, with an original des
 - Treats mobile and reduced-motion as real compositions, not disabled desktop pages
 - Ships concrete design tokens and 5 named art-direction presets, so output stops defaulting to one dark-and-gold look
 - Ships validators for scene specs and asset reports, plus a visual-review scorecard
+- Classifies object complexity: vehicles/machinery/humanoids need a real GLB or honest stylization, never procedural fake realism
+- Ships `scripts/detect-slop.mjs`: deterministic scanner for generic-build tells (no scrub, static hero, bare primitives, no env map/shadows, dark+gold default, single roughness)
 - Never claims visual or real-device validation that did not happen
 
 ## Install
@@ -29,6 +31,7 @@ Then point your AI IDE/agent at `SKILL.md`, or copy the folder into your project
 ```bash
 node scripts/validate-skill.mjs
 node scripts/validate-spec.mjs assets/examples/watch.json
+node scripts/detect-slop.mjs path/to/your-project
 ```
 
 ## Structure

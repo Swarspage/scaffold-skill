@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2027-01-01
+
+- Added `references/complex-objects.md` after field tests: procedural headphones passed, a procedural superbike failed (toy proportions, torus tires, cylinder trellis, no secondary detail, flat materials, floating, camera dollying into missing detail). Three complexity tiers; Tier 3 (vehicles, humanoid, machinery, architecture) requires a real licensed GLB (sourcing, Draco, scale) or written-accepted stylization. Forced-procedural rules: silhouette-first with measured proportion ratios, per-category secondary-detail checklist, 3+ material families, mandatory contact shadow, camera distance floor, honest silhouette/blueprint fallback.
+- Added `scripts/detect-slop.mjs`: dependency-free deterministic scanner (file:line findings, severity, `--json`, exit codes) for no scrubbed choreography, static hero copy, bare-primitive heroes, missing environment map, missing shadows, dark+gold default without a named preset, and single-roughness materials. Wired into the SKILL.md verification gate: zero errors before claiming done.
+
 ## 0.5.0 — 2026-12-31
 
 - Expanded stub references into real playbooks with concrete values, do/don't pairs, and worked examples: typography, color, interface composition, responsive experience, art direction, design modes.

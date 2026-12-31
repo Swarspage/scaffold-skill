@@ -32,6 +32,8 @@ A real bottle is not a stack of cylinders and cones. That creates hard steps, no
 
 The `assets/examples/contour-bottle.json` file demonstrates a deliberately stylized, unbranded profile built with `LatheGeometry`. It is a geometry teaching example—not a photorealistic or brand-accurate bottle and not a replacement for a researched/licensed model.
 
+Classify complexity first (`complex-objects.md`): Tier 1 simple forms may be procedural; Tier 3 (vehicles, humanoid, machinery, architecture) requires a real GLB or written-accepted stylization, with proportion ratios, a secondary-detail checklist, 3+ material families, mandatory contact shadow, and a camera distance floor if procedural is forced.
+
 ## GLB/GLTF model
 
 Use a model when the object must look like a specific branded product, sneaker, vehicle, animal, human, or mechanically detailed device.
