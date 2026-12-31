@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-12-31
+
+- Expanded stub references into real playbooks with concrete values, do/don't pairs, and worked examples: typography, color, interface composition, responsive experience, art direction, design modes.
+- Rewrote all 12 command playbooks (inputs, steps, output artifact, quality gate) from 3-line stubs.
+- Screenshot rubric gate: capture every station at 1440x900 and 390x844, score composition/typography/3D/lighting 1-5 against anchored descriptors, iterate until no dimension below 4, attach captures; NOT TESTED honesty when tooling unavailable.
+- Starter neutralized: watch/dark-gold labelled as the Dark Cinematic example; `?theme=light` demonstrates Light Editorial (tokens, fonts, scene lighting overrides).
+- Added `references/example-gallery.md`: annotated good/bad compositions (illustrative).
+
 ## 0.4.0 — 2026-12-31
 
 - Added `references/design-tokens.md`: concrete type scale, spacing, margins, and 5 named art-direction presets. The starter dark-and-gold look is now one named preset (Dark Cinematic) and is forbidden unless chosen in the brief.

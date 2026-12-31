@@ -1,7 +1,7 @@
 ---
 name: scroll-3d-experiences
 description: Design, build, or critique object-led immersive web experiences with Three.js/WebGL, scroll choreography, cinematic motion, and responsive visual QA. Use for product stories, 3D explainers, portfolios, configurators, and camera-led scenes; not for ordinary app UI or static pages without an experiential visual goal.
-version: 0.4.0
+version: 0.5.0
 ---
 
 # Scroll-3D Experiences
@@ -45,11 +45,11 @@ These names are portable vocabulary, not promised slash commands. If the host su
 | `polish` | `commands/polish.md`, `quality-floor.md` | final restraint and coherence pass |
 | `document` | `commands/document.md` | project-local context updated without overwrite |
 
-Read `references/design-vocabulary.md` only when selecting or changing an aesthetic system. Read `references/materials-and-lighting.md` for material/lighting work (it carries the material preset table — start from a preset, never from guessed values), and `references/typography.md` or `references/color.md` for their respective decisions. Concrete sizes, spacing, and palettes always come from `references/design-tokens.md`, not from memory.
+Read `references/example-gallery.md` when calibrating composition judgement or scoring captures — annotated good/bad examples. Read `references/design-vocabulary.md` only when selecting or changing an aesthetic system. Read `references/materials-and-lighting.md` for material/lighting work (it carries the material preset table — start from a preset, never from guessed values), and `references/typography.md` or `references/color.md` for their respective decisions. Concrete sizes, spacing, and palettes always come from `references/design-tokens.md`, not from memory.
 
 ## Verification contract
 
-Run `node scripts/validate-spec.mjs <scene.json>` before wiring a scene. For GLTF, run `python scripts/inspect-gltf.py <model>` and inspect the result. Follow the browser and screenshot sequence in `references/09-verification.md`; complete the scorecard in `references/visual-critique.md`. Never claim visual or real-device validation that did not occur.
+Run `node scripts/validate-spec.mjs <scene.json>` before wiring a scene. For GLTF, run `python scripts/inspect-gltf.py <model>` and inspect the result. Follow the browser and screenshot sequence in `references/09-verification.md`, including the screenshot rubric gate: capture every scroll station at desktop 1440×900 and mobile 390×844, open the captures, and score each 1–5 on composition, typography, 3D quality, and lighting against the anchored descriptors in `references/visual-critique.md` (dimension score = lowest station score; averages cancel nothing). Iterate — batch fixes, recapture, rescore, at most three rounds — until no dimension is below 4 at any station, then attach the final captures and filled rubric to the delivery. If capture tooling is unavailable or images cannot be viewed, report the rubric as `NOT TESTED` with the reason; a browser smoke pass is not visual review. Never claim visual or real-device validation that did not occur.
 
 ## Boundaries
 

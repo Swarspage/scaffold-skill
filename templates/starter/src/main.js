@@ -1,4 +1,17 @@
-import spec from './watch-spec.js';
+import baseSpec from './watch-spec.js';
+
+// Theme = art-direction preset (references/design-tokens.md). Default is the
+// Dark Cinematic example; ?theme=light demonstrates Light Editorial. A real
+// project picks ONE preset in the brief and deletes the other.
+const theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';
+document.documentElement.dataset.theme = theme;
+const spec = theme === 'light'
+  ? { ...baseSpec, scene: { ...baseSpec.scene,
+      background: '#f4f1ea',
+      fog: { color: '#f4f1ea', near: 14, far: 38 },
+      exposure: 1.05, environmentIntensity: 0.9, shadowOpacity: 0.18,
+      lighting: { ...baseSpec.scene.lighting, ambient: 0.85, keyColor: '#fff4e0', keyIntensity: 1.6, rimColor: '#b44a2b', rimIntensity: 0.9 } } }
+  : baseSpec;
 import './style.css';
 
 const canvas = document.querySelector('#scene');

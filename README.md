@@ -2,7 +2,7 @@
 
 An AI skill for building object-led, scroll-driven 3D web experiences — product stories, 3D explainers, portfolios, and configurators where the object, motion, interface, and evidence tell one story.
 
-Version 0.4.0. Framework-neutral Three.js starter included, with an original design-decision workflow: product and asset evidence, art direction, composition, choreography, responsive treatment, and visual review.
+Version 0.5.0. Framework-neutral Three.js starter included, with an original design-decision workflow: product and asset evidence, art direction, composition, choreography, responsive treatment, and visual review.
 
 ## Who this is for
 - Developers building cinematic product/portfolio pages with AI IDEs (Cursor, Claude Code, Antigravity)

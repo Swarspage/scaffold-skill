@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Instrument+Sans:wght@400;600;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
 
 :root {
   color-scheme: dark;
@@ -78,3 +78,18 @@ h1 em, .closing h2 em { color: #d39b6d; font-family: 'Playfair Display', serif; 
   .station-panel { display: none; }
   .station-panel.is-first { display: block; opacity: 1; }
 }
+
+/* Light Editorial preset (?theme=light) — see references/design-tokens.md */
+:root[data-theme='light'] { color-scheme: light; background: #f4f1ea; color: #1a1815; font-family: 'Instrument Sans', 'Manrope', sans-serif; }
+:root[data-theme='light'] body { background: #f4f1ea; }
+:root[data-theme='light'] .stage { background: radial-gradient(ellipse at 67% 48%, #fffdf8 0%, #f4f1ea 55%, #e9e2d4 100%); }
+:root[data-theme='light'] .atmosphere { background: radial-gradient(circle at 68% 48%, rgba(180,74,43,.10), transparent 28%), linear-gradient(90deg, rgba(244,241,234,.92) 0%, rgba(244,241,234,.55) 29%, transparent 65%); }
+:root[data-theme='light'] .topbar, :root[data-theme='light'] .scroll-cue { color: #6b6459; }
+:root[data-theme='light'] .eyebrow, :root[data-theme='light'] .part-index { color: #b44a2b; }
+:root[data-theme='light'] h1 em, :root[data-theme='light'] .closing h2 em { color: #b44a2b; font-family: 'Fraunces', 'Playfair Display', serif; }
+:root[data-theme='light'] .subcopy, :root[data-theme='light'] .closing p:not(.eyebrow) { color: #6b6459; }
+:root[data-theme='light'] .part-name { color: #1a1815; }
+:root[data-theme='light'] .progress-track { background: rgba(26,24,21,.12); }
+:root[data-theme='light'] #progress-fill { background: #b44a2b; }
+:root[data-theme='light'] .closing { background: #fffdf8; border-top-color: rgba(26,24,21,.10); }
+:root[data-theme='light'] .closing a { border-color: rgba(180,74,43,.55); color: #1a1815; }
