@@ -12,9 +12,10 @@
 
 - One-sentence experience concept:
 - Desired feeling:
+- Art-direction preset (name one from references/design-tokens.md; starter dark+gold only if Dark Cinematic):
 - Explicit visual direction or references:
 - Object role (hero, explainer, explorer, environment):
-- Story beats and intended action:
+- Story beats and intended action (minimum 4 scroll stations, each with distinct copy + camera state):
 
 ## Constraints
 

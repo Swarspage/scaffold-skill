@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#08090c" />
     <meta name="description" content="A scroll-driven procedural 3D watch experience." />
     <title>Precision / A 3D product story</title>
+      <noscript><style>.station-panel{position:static;opacity:1;margin-bottom:24px}</style></noscript>
   </head>
   <body>
     <main>
@@ -14,10 +15,41 @@
           <canvas id="scene" data-scroll-3d-canvas aria-hidden="true"></canvas>
           <div class="atmosphere" aria-hidden="true"></div>
           <header class="topbar"><span>STUDIO / 001</span><span>MECHANICAL OBJECT STUDY</span></header>
-          <div class="hero-copy">
-            <p class="eyebrow">A STUDY IN PRECISION</p>
-            <h1>TIME,<br /><em>TAKEN APART.</em></h1>
-            <p class="subcopy">Nine components. One mechanical story.<br />Scroll to inspect the construction.</p>
+          <!-- Station panels: one per scroll station, stacked in the same
+               slot and crossfaded by the scrubbed timeline in main.js.
+               Minimum 4 stations, each with distinct copy matched to a
+               distinct camera/part state. See references/06-scroll-systems.md -->
+          <div class="station-panels">
+            <article class="station-panel is-first" data-station="assembly">
+              <p class="eyebrow">A STUDY IN PRECISION</p>
+              <h1>TIME,<br /><em>TAKEN APART.</em></h1>
+              <p class="subcopy">Nine components. One mechanical story.<br />Scroll to inspect the construction.</p>
+            </article>
+            <article class="station-panel" data-station="assembled">
+              <p class="eyebrow">02 — THE WHOLE OBJECT</p>
+              <h2 class="station-title">Assembled,<br /><em>it disappears.</em></h2>
+              <p class="subcopy">Case, dial, movement and strap read as one surface. The engineering hides inside the silhouette.</p>
+            </article>
+            <article class="station-panel" data-station="dial">
+              <p class="eyebrow">03 — DIAL DETAIL</p>
+              <h2 class="station-title">The face<br /><em>carries the brand.</em></h2>
+              <p class="subcopy">Hands, indices and bezel separate first. This is the layer a buyer actually recognises.</p>
+            </article>
+            <article class="station-panel" data-station="movement">
+              <p class="eyebrow">04 — MOVEMENT DETAIL</p>
+              <h2 class="station-title">Underneath,<br /><em>the machine.</em></h2>
+              <p class="subcopy">The movement is the argument for the price. Scroll choreography should spend its longest beat here.</p>
+            </article>
+            <article class="station-panel" data-station="crown">
+              <p class="eyebrow">05 — WINDING CROWN</p>
+              <h2 class="station-title">One small part<br /><em>does the talking.</em></h2>
+              <p class="subcopy">The crown is the only piece the owner touches daily. Detail shots earn their place by touch, not size.</p>
+            </article>
+            <article class="station-panel" data-station="reassembly">
+              <p class="eyebrow">06 — REASSEMBLY</p>
+              <h2 class="station-title">Back together,<br /><em>worth more.</em></h2>
+              <p class="subcopy">Reassembly is the sales beat: the same object, now understood. End every story on the whole.</p>
+            </article>
           </div>
           <div class="part-label" id="part-label" aria-live="polite">
             <span class="part-index">01 / 09</span>

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smoothstep = (t) => t * t * (3 - 2 * t);
@@ -25,10 +27,22 @@ function createGeometry(definition) {
   const d = definition ?? { type: 'box', size: [1, 1, 1] };
   const segments = d.segments ?? 48;
   switch (d.type) {
-    case 'box': return new THREE.BoxGeometry(...(d.size ?? [1, 1, 1]));
+    case 'box': {
+      // Bare sharp-edged boxes read as placeholder geometry. Any box with a
+      // radius/bevel in the spec becomes a rounded box; hero parts should
+      // always set one (see references/03-geometry-and-assets.md).
+      const size = d.size ?? [1, 1, 1];
+      const radius = d.radius ?? d.bevel ?? 0;
+      if (radius > 0) return new RoundedBoxGeometry(size[0], size[1], size[2], d.bevelSegments ?? 4, Math.min(radius, Math.min(...size) / 2));
+      return new THREE.BoxGeometry(...size);
+    }
+    case 'roundedBox': {
+      const size = d.size ?? [1, 1, 1];
+      return new RoundedBoxGeometry(size[0], size[1], size[2], d.bevelSegments ?? 4, Math.min(d.radius ?? 0.04, Math.min(...size) / 2));
+    }
     case 'sphere': return new THREE.SphereGeometry(d.radius ?? 0.5, segments, Math.max(8, Math.floor(segments * 0.66)));
     case 'cylinder': return new THREE.CylinderGeometry(d.radiusTop ?? 0.5, d.radiusBottom ?? 0.5, d.height ?? 1, segments);
-    case 'torus': return new THREE.TorusGeometry(d.radius ?? 0.5, d.tube ?? 0.08, 12, segments);
+    case 'torus': return new THREE.TorusGeometry(d.radius ?? 0.5, d.tube ?? 0.08, Math.max(24, Math.floor(segments / 2)), segments);
     case 'cone': return new THREE.ConeGeometry(d.radius ?? 0.5, d.height ?? 1, segments);
     case 'ring': return new THREE.RingGeometry(d.radiusInner ?? 0.35, d.radiusOuter ?? 0.5, segments);
     case 'lathe': {
@@ -41,26 +55,87 @@ function createGeometry(definition) {
 }
 
 function createMaterial(definition = {}) {
-  return new THREE.MeshStandardMaterial({
+  // MeshPhysicalMaterial so spec presets can use clearcoat (ceramic, glossy
+  // plastic) and transmission/thickness/ior (glass) without a second path.
+  // Preset values live in references/materials-and-lighting.md.
+  return new THREE.MeshPhysicalMaterial({
     color: definition.color ?? '#aab0b8',
     metalness: definition.metalness ?? 0.35,
     roughness: definition.roughness ?? 0.5,
+    clearcoat: definition.clearcoat ?? 0,
+    clearcoatRoughness: definition.clearcoatRoughness ?? 0.25,
+    transmission: definition.transmission ?? 0,
+    thickness: definition.thickness ?? 0,
+    ior: definition.ior ?? 1.5,
+    envMapIntensity: definition.envMapIntensity ?? 1,
     emissive: definition.emissive ?? '#000000',
     emissiveIntensity: definition.emissiveIntensity ?? 0,
-    transparent: definition.transparent ?? false,
+    transparent: definition.transparent ?? (definition.transmission ?? 0) > 0,
     opacity: definition.opacity ?? 1,
+    flatShading: definition.flatShading ?? false,
     side: THREE.DoubleSide,
   });
 }
 
 function addLighting(scene, lighting = {}) {
-  scene.add(new THREE.HemisphereLight('#d8e0ee', '#1a1512', lighting.ambient ?? 0.48));
+  scene.add(new THREE.HemisphereLight('#d8e0ee', '#1a1512', lighting.ambient ?? 0.35));
   const key = new THREE.DirectionalLight(lighting.keyColor ?? '#f4dfc5', lighting.keyIntensity ?? 2.0);
   key.position.copy(vec(lighting.keyPosition, [-4, 5, 6]));
+  if (lighting.shadows !== false) {
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 30;
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0002;
+    key.shadow.normalBias = 0.02;
+  }
   scene.add(key);
   const rim = new THREE.DirectionalLight(lighting.rimColor ?? '#df783d', lighting.rimIntensity ?? 2.2);
   rim.position.copy(vec(lighting.rimPosition, [4, 2, -3]));
   scene.add(rim);
+}
+
+// Vertical gradient backdrop sphere. Opt-in via spec.scene.backdrop
+// ({ top, bottom }); without it the canvas stays transparent and the page
+// background treatment (see references/design-tokens.md) shows through.
+function addBackdrop(scene, backdrop) {
+  const material = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(backdrop.top ?? '#1a1d24') },
+      bottomColor: { value: new THREE.Color(backdrop.bottom ?? '#08090c') },
+    },
+    vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vPos; void main(){ float h = normalize(vPos).y * 0.5 + 0.5; gl_FragColor = vec4(mix(bottomColor, topColor, smoothstep(0.15, 0.85, h)), 1.0); }',
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), material);
+  mesh.name = 'backdrop';
+  scene.add(mesh);
+  return mesh;
+}
+
+// Soft contact shadow: an invisible ground plane that only receives the key
+// light's shadow, so the object sits in the scene instead of floating.
+function addContactShadow(scene, root, sceneSpec) {
+  if (sceneSpec.contactShadow === false) return null;
+  const bounds = new THREE.Box3().setFromObject(root);
+  if (bounds.isEmpty()) return null;
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.max(size.x, size.z) * 4, Math.max(size.x, size.z) * 4),
+    new THREE.ShadowMaterial({ opacity: sceneSpec.shadowOpacity ?? 0.32 }),
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(center.x, sceneSpec.groundY ?? bounds.min.y - size.y * 0.04, center.z);
+  ground.receiveShadow = true;
+  ground.name = 'contact-shadow';
+  scene.add(ground);
+  return ground;
 }
 
 function resolveUniqueNode(root, name) {
@@ -129,8 +204,8 @@ async function buildParts(spec, root) {
     const wrapper = new THREE.Group();
     wrapper.name = `part:${part.id}`;
     const mesh = new THREE.Mesh(createGeometry(part.geometry), createMaterial(part.material));
-    mesh.castShadow = false;
-    mesh.receiveShadow = false;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     wrapper.add(mesh);
     root.add(wrapper);
     map.set(part.id, { wrapper, basePosition: new THREE.Vector3(), baseQuaternion: new THREE.Quaternion(), boundsCenterLocal: new THREE.Vector3(), rotationStates: createRotationStates(part), spec: part });
@@ -224,7 +299,24 @@ export async function createScroll3DExperience({ canvas, spec, onStatus = () => 
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  // 1.0 reads flat once an env map is present; 1.1-1.25 suits dark presets,
+  // 0.95-1.05 light ones. Override per spec with scene.exposure.
+  renderer.toneMappingExposure = spec.scene.exposure ?? 1.12;
+  renderer.shadowMap.enabled = spec.scene.lighting?.shadows !== false;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Environment reflections are mandatory: without an env map, metal and
+  // glass have nothing to reflect and read as plastic. RoomEnvironment is
+  // the zero-asset default; set scene.environment: false only when a custom
+  // HDRI is loaded instead. scene.environmentIntensity scales the whole
+  // scene; per-material envMapIntensity still applies on top.
+  let pmrem = null;
+  if (spec.scene.environment !== false) {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = spec.scene.environmentIntensity ?? 0.55;
+  }
+  if (spec.scene.backdrop) addBackdrop(scene, spec.scene.backdrop);
   renderer.setClearColor(spec.scene.background ?? '#08090c', transparentCanvas ? 0 : 1);
   const maxDpr = () => Math.min(spec.quality?.maxDpr ?? 1.8, window.matchMedia('(max-width: 700px)').matches ? 1.35 : 2, window.devicePixelRatio || 1);
 
@@ -248,6 +340,11 @@ export async function createScroll3DExperience({ canvas, spec, onStatus = () => 
       : bounds.getCenter(new THREE.Vector3());
     state.boundsCenterLocal.copy(state.wrapper.worldToLocal(center));
   }
+
+  root.traverse((object) => {
+    if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+  });
+  addContactShadow(scene, root, spec.scene);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const staticProgress = clamp01((spec.phases?.assemble?.to ?? 0.18) + 0.01);
@@ -400,6 +497,8 @@ export async function createScroll3DExperience({ canvas, spec, onStatus = () => 
       document.removeEventListener('visibilitychange', onVisibility);
       reducedMotion.removeEventListener?.('change', onReducedMotion);
       disposeTree(scene);
+      scene.environment?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
       running = false;
     },

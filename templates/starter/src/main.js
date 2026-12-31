@@ -6,7 +6,12 @@ const fallback = document.querySelector('#fallback');
 const status = document.querySelector('#status');
 const progressFill = document.querySelector('#progress-fill');
 const partLabel = document.querySelector('#part-label');
-const partNames = [
+const panels = [...document.querySelectorAll('.station-panel')];
+
+// One station = one copy panel + one camera/part state. Keep these ranges in
+// sync with the spec phases/camera waypoints. Minimum 4 stations; static
+// hero copy across the whole scroll is a quality-floor failure.
+const stations = [
   { at: 0.00, end: 0.20, index: '01 / 06', name: 'ASSEMBLY' },
   { at: 0.20, end: 0.43, index: '02 / 06', name: 'ASSEMBLED WATCH' },
   { at: 0.43, end: 0.58, index: '03 / 06', name: 'DIAL DETAIL' },
@@ -24,7 +29,7 @@ let disposed = false;
 let refreshAfterLoad;
 
 function updateLabels(progress) {
-  const current = partNames.find((item) => progress >= item.at && progress < item.end) ?? partNames.at(-1);
+  const current = stations.find((item) => progress >= item.at && progress < item.end) ?? stations.at(-1);
   partLabel.querySelector('.part-index').textContent = current.index;
   partLabel.querySelector('.part-name').textContent = current.name;
   progressFill.style.transform = `scaleX(${progress})`;
@@ -65,18 +70,52 @@ async function start() {
     });
 
     context = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: '#scroll-track',
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => {
-          experience?.setProgress(self.progress);
-          updateLabels(self.progress);
+      // Scrubbed master timeline. The stage is CSS-sticky inside a tall
+      // track (no pin spacer math, works with native scroll); the timeline
+      // duration is an arbitrary 10 units mapped linearly to progress.
+      // The proxy tween drives the scene; panel tweens sit at station
+      // boundaries so copy changes exactly when the camera state does.
+      const DURATION = 10;
+      const proxy = { progress: 0 };
+      const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '#scroll-track',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.8,
+          onUpdate: (self) => updateLabels(self.progress),
+          onRefresh: (self) => updateLabels(self.progress),
         },
-        onRefresh: (self) => {
-          experience?.setProgress(self.progress);
-          updateLabels(self.progress);
-        },
+      });
+
+      timeline.to(proxy, {
+        progress: 1,
+        duration: DURATION,
+        onUpdate: () => experience?.setProgress(proxy.progress),
+      }, 0);
+
+      panels.forEach((panel, i) => {
+        const station = stations[i];
+        if (!station) return;
+        const startAt = station.at * DURATION;
+        const endAt = Math.min(station.end, 1) * DURATION;
+        const fade = Math.min(0.06 * DURATION, (endAt - startAt) / 3);
+        timeline.addLabel(station.name.toLowerCase().replaceAll(' ', '-'), startAt);
+        if (i === 0) {
+          gsap.set(panel, { opacity: 1, y: 0 });
+        } else {
+          timeline.fromTo(panel,
+            { opacity: 0, y: 44 },
+            { opacity: 1, y: 0, duration: fade, ease: 'power2.out' },
+            startAt);
+        }
+        // Last panel stays on screen into the closing section handoff.
+        if (i < panels.length - 1) {
+          timeline.to(panel,
+            { opacity: 0, y: -36, duration: fade, ease: 'power2.in' },
+            endAt - fade);
+        }
       });
 
       motionMedia = gsap.matchMedia();

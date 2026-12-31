@@ -21,7 +21,15 @@ body { margin: 0; min-width: 320px; background: #08090c; }
 .atmosphere { position: absolute; z-index: 2; inset: 0; pointer-events: none; background: radial-gradient(circle at 68% 48%, rgba(201,126,66,.16), transparent 28%), linear-gradient(90deg, rgba(8,9,12,.92) 0%, rgba(8,9,12,.65) 29%, transparent 65%); }
 .stage::after { content: ''; position: absolute; z-index: 8; inset: 0; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E"); }
 .topbar { position: absolute; z-index: 5; top: 30px; left: 5vw; right: 5vw; display: flex; justify-content: space-between; color: #aaa39a; font: 10px 'DM Mono', monospace; letter-spacing: .16em; }
-.hero-copy { position: absolute; z-index: 6; left: 8vw; top: 27%; max-width: 560px; pointer-events: none; }
+/* Station panels share one slot; the scrubbed timeline crossfades them.
+   Tokens here mirror references/design-tokens.md (Dark Cinematic preset —
+   the starter look is a named preset, not a default to copy blindly). */
+.station-panels { position: absolute; z-index: 6; left: 8vw; top: 27%; width: min(560px, 42vw); pointer-events: none; }
+.station-panel { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; will-change: opacity, transform; }
+.station-panel.is-first { position: relative; opacity: 1; }
+.station-title { margin: 0; font-size: clamp(40px, 5.6vw, 84px); line-height: .94; letter-spacing: -.055em; font-weight: 800; }
+.station-title em { color: #d39b6d; font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -.04em; }
+.station-panel .subcopy { max-width: 42ch; }
 .eyebrow { margin: 0 0 20px; color: #c28a5a; font: 10px 'DM Mono', monospace; letter-spacing: .22em; }
 h1 { margin: 0; font-size: clamp(56px, 8.4vw, 132px); line-height: .86; letter-spacing: -.075em; font-weight: 800; }
 h1 em, .closing h2 em { color: #d39b6d; font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -.06em; }
@@ -51,8 +59,9 @@ h1 em, .closing h2 em { color: #d39b6d; font-family: 'Playfair Display', serif; 
   .stage { min-height: 520px; }
   .topbar { top: 20px; left: 22px; right: 22px; font-size: 8px; }
   .topbar span:last-child { display: none; }
-  .hero-copy { left: 22px; top: 18%; max-width: 90vw; }
+  .station-panels { left: 22px; right: 22px; top: auto; bottom: 15%; width: auto; }
   h1 { font-size: clamp(52px, 16vw, 86px); }
+  .station-title { font-size: clamp(34px, 10vw, 52px); }
   .subcopy { font-size: 12px; margin-top: 18px; }
   .part-label { right: 22px; bottom: 17%; }
   .scroll-cue { left: 22px; bottom: 30px; font-size: 8px; }
@@ -64,4 +73,8 @@ h1 em, .closing h2 em { color: #d39b6d; font-family: 'Playfair Display', serif; 
   html { scroll-behavior: auto; }
   .scroll-track { height: 100svh; }
   .scroll-cue { display: none; }
+  /* No scrub: show the opening panel only; full copy remains in the DOM
+     and the closing section carries the story in normal flow. */
+  .station-panel { display: none; }
+  .station-panel.is-first { display: block; opacity: 1; }
 }

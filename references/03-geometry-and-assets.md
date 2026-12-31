@@ -66,3 +66,93 @@ A GLB can be valid but unsuitable for a part-level exploded view. One combined c
 3. **Cursor mask/image reveal:** layered 2D images revealed by CSS mask or shader; not a 3D object.
 
 Do not substitute one technique for another without telling the user. V1's main runtime supports live 3D; video scrubbing and cursor masks should be separate modules.
+
+## Geometry quality floor
+
+These are minimums, not aspirations. A hero object that misses one does not
+ship, however good the materials are — lighting cannot rescue form.
+
+### No bare primitives as hero form
+
+- A bare `BoxGeometry`, `CylinderGeometry`, or `SphereGeometry` is never
+  the hero product form. Recognizable products assembled from unmodified
+  primitives read as placeholders, and no material preset fixes that.
+- Every box-like part uses `RoundedBoxGeometry` from
+  `three/addons/geometries/RoundedBoxGeometry.js`, or an extrusion/lathe
+  with bevelled edges. Real products have edge radii; razor edges catch no
+  highlight and instantly read as CG.
+- Radius guidance: 1–3% of the part's smallest dimension for machined
+  parts, 4–8% for moulded plastic/consumer products. Segments on the
+  rounded box: at least 4, so the radius shades as a curve, not a chamfer.
+- Cylinders that represent real turned parts (knobs, caps, cans, dials)
+  get a lathe profile or bevelled rim rings — a flat-topped cylinder with
+  a hard 90° rim is the single most recognizable placeholder shape.
+- Spheres only where the real form is spherical, and even then check the
+  poles: pinching at the pole facing camera means rotate or use a lathe.
+
+### Segment minimums
+
+Faceting visible in a capture is a fail. Minimums by on-screen size of the
+part at its largest station:
+
+| Geometry | Small (<15% viewport height) | Medium (15–40%) | Hero (>40%) |
+|---|---|---|---|
+| Cylinder / cone radial segments | 32 | 48 | 64 |
+| Torus radial × tubular segments | 16 × 48 | 24 × 64 | 32 × 96 |
+| Sphere width × height segments | 32 × 24 | 48 × 32 | 64 × 48 |
+| Lathe radial segments | 48 | 64 | 96 |
+| Extrude curve segments | 12 | 24 | 32 |
+
+- When in doubt, take the hero column. Segment count is cheap; a faceted
+  silhouette is the most visible quality failure there is.
+- Reduce segments only with a measured performance reason, and never below
+  the small column for anything on screen.
+
+### Normals and profiles
+
+- Smooth normals everywhere except deliberate hard edges (machined faces,
+  cut crystal, brutalist forms). Flat shading on a curved product is a
+  style choice that must be named in the brief, not a default.
+- Do not call `computeVertexNormals()` on indexed geometry with split
+  vertices and expect smoothing — merge vertices first
+  (`BufferGeometryUtils.mergeVertices`) or the seams stay faceted.
+- Lathe profiles: minimum 12 points for a simple vessel, 20+ for a bottle
+  or anything with a shoulder. Points must describe base, heel, body,
+  shoulder, neck, and lip as transitions, with at least 3 points across any
+  curve that changes direction (shoulder, heel) — 2 points make a cone.
+- Profile points are ordered and monotonic in height; duplicate or
+  backtracking points create shading bands that look like material errors.
+
+### Silhouette check (required before materials)
+
+1. Assign one neutral matte material (`#9a9a9a`, roughness 0.7, metalness
+   0) to the whole hero object. No textures, no emissive, no accent parts.
+2. Capture front and three-quarter views at hero framing.
+3. Thumbnail test: shrink each capture to ~160px wide. The object must
+   still be identifiable as what it is, with a contour that has intent —
+   varied curvature, a clear widest point, no unexplained straight runs.
+4. Check edges: every major form transition should promise an edge
+   highlight under the key light. A silhouette that is all long straight
+   lines and right angles needs bevels or profile work, not materials.
+5. Only after the silhouette passes do materials, labels, and effects get
+   added. Re-run the check if geometry changes afterwards.
+
+### Edge highlight requirement
+
+Every hero form must produce a readable edge highlight — a rim or key
+reflection tracing its contour — in the station captures. If the contour
+disappears into the ground at any station, fix in this order: bevel radius,
+rim light position/intensity, ground contrast. Glow and outlines are not
+substitutes.
+
+### When primitives are acceptable
+
+- Deliberately stylized/abstract scenes where primitive form is the stated
+  art direction (geometric sculpture, bauhaus composition, low-poly world
+  named in the brief).
+- Background and set dressing: plinths, blocks, spheres as environment
+  props, particles — anything that is not the product being sold.
+- Invisible helpers: hit areas, shadow catchers, placeholders during
+  layout that are replaced before delivery.
+- The test: if a viewer would name the shape ("a cylinder") before naming
+  the product ("a bottle"), the primitive is not acceptable as hero form.
